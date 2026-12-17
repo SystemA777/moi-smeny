@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Календарь смен и отпусков</title>
+  <title>График 2/2/3 — Календарь смен и отпусков</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -24,7 +24,7 @@
       --vac-glow: rgba(59, 130, 246, 0.38);
       --vac-text: #ffffff;
       --off-bg: rgba(148, 163, 184, 0.08);
-      --today-ring: #facc15;
+      --today-ring: #3b82f6;
       --range-bg: rgba(59, 130, 246, 0.18);
       --accent: #38bdf8;
       --danger: #f87171;
@@ -52,7 +52,7 @@
       --vac-glow: rgba(37, 99, 235, 0.28);
       --vac-text: #ffffff;
       --off-bg: rgba(15, 23, 42, 0.04);
-      --today-ring: #eab308;
+      --today-ring: #2563eb;
       --range-bg: rgba(37, 99, 235, 0.12);
       --accent: #0284c7;
       --danger: #dc2626;
@@ -428,8 +428,12 @@
       outline-offset: 2px;
     }
 
+    .day-cell.selected {
+      z-index: 2;
+    }
+
     .day-cell.selected .day-circle {
-      transform: scale(1.06);
+      transform: scale(1.14);
     }
 
     .day-cell.range-start .day-circle {
