@@ -1172,7 +1172,7 @@
 
     <section class="card salary-card" id="salaryCard" aria-label="Расчёт зарплаты за месяц">
       <div class="salary-header">
-        <div class="salary-title">За месяц выходит</div>
+        <div class="salary-title">За месяц выходит на руки</div>
         <div class="salary-total" id="salaryTotal">0 ₽</div>
       </div>
       <div class="salary-breakdown" id="salaryBreakdown">Оклад 0 ₽</div>
@@ -1306,6 +1306,28 @@
         "Воскресенье", "Понедельник", "Вторник", "Среда",
         "Четверг", "Пятница", "Суббота"
       ];
+
+      // Официальные нерабочие праздничные дни РФ (ст. 112 ТК РФ)
+      const RU_HOLIDAYS = {
+        "01-01": "Новогодние каникулы",
+        "01-02": "Новогодние каникулы",
+        "01-03": "Новогодние каникулы",
+        "01-04": "Новогодние каникулы",
+        "01-05": "Новогодние каникулы",
+        "01-06": "Новогодние каникулы",
+        "01-07": "Рождество Христово",
+        "01-08": "Новогодние каникулы",
+        "02-23": "День защитника Отечества",
+        "03-08": "Международный женский день",
+        "05-01": "Праздник Весны и Труда",
+        "05-09": "День Победы",
+        "06-12": "День России",
+        "11-04": "День народного единства"
+      };
+
+      function getHolidayName(m, d) {
+        return RU_HOLIDAYS[pad2(m + 1) + "-" + pad2(d)] || null;
+      }
 
       function pad2(n) {
         return n < 10 ? "0" + n : String(n);
@@ -1766,6 +1788,7 @@
 
         targetEl.innerHTML = "";
         let workCount = 0;
+        let holidayWorkCount = 0;
         let offCount = 0;
         let vacCount = 0;
         let sickCount = 0;
@@ -1797,6 +1820,9 @@
               sickCount++;
             } else if ((scheduledWork && !isForcedOff) || isExtraWork) {
               workCount++;
+              if (getHolidayName(cellDate.m, cellDate.d)) {
+                holidayWorkCount++;
+              }
             } else {
               offCount++;
             }
@@ -1861,7 +1887,7 @@
           statVac.textContent = String(vacCount);
           statSick.textContent = String(sickCount);
           statOvertime.textContent = String(otDaysCount);
-          renderSalary(month, daysInMonth, workCount, vacCount, sickCount, otRegularSum, otNightSum);
+          renderSalary(month, daysInMonth, workCount, vacCount, sickCount, otRegularSum, otNightSum, holidayWorkCount);
         }
       }
 
@@ -1870,21 +1896,25 @@
       }
 
       // Расчёт выплаты за месяц по заданным формулам
-      function calculateMonthPay(month, daysInMonth, workDays, vacDays, sickDays, otRegHours, otNightHours, hourlyRate, bonusPercent) {
+      function calculateMonthPay(month, daysInMonth, workDays, vacDays, sickDays, otRegHours, otNightHours, hourlyRate, bonusPercent, holidayWorkDays) {
         const rate = Math.max(0, Number(hourlyRate) || 0);
         const bonusPct = Math.max(0, Number(bonusPercent) || 0);
+        const holDays = Math.max(0, Number(holidayWorkDays) || 0);
         const baseSalary = 15 * 11 * rate * 0.87;
         const salary = workDays * 11 * rate * 0.87;
+        // Доплата +1× за работу в официальные праздничные дни РФ (итого ×2 за смену)
+        const holidayPay = holDays * 11 * rate * 0.87;
         const vacationPay = (baseSalary / daysInMonth) * vacDays;
         const sickPay = (baseSalary / daysInMonth) * sickDays;
         const overtimePay = otRegHours * rate * 0.87 + otNightHours * rate * 2 * 0.87;
         // Премия только раз в квартал: январь (0), апрель (3), июль (6), октябрь (9)
         const isBonusMonth = month === 0 || month === 3 || month === 6 || month === 9;
         const bonusPay = isBonusMonth ? baseSalary * (bonusPct / 100) : 0;
-        const total = salary + vacationPay + sickPay + overtimePay + bonusPay;
+        const total = salary + holidayPay + vacationPay + sickPay + overtimePay + bonusPay;
         return {
           baseSalary: baseSalary,
           salary: salary,
+          holidayPay: holidayPay,
           vacationPay: vacationPay,
           sickPay: sickPay,
           overtimePay: overtimePay,
@@ -1894,7 +1924,7 @@
         };
       }
 
-      function renderSalary(month, daysInMonth, workDays, vacDays, sickDays, otRegHours, otNightHours) {
+      function renderSalary(month, daysInMonth, workDays, vacDays, sickDays, otRegHours, otNightHours, holidayWorkDays) {
         const pay = calculateMonthPay(
           month,
           daysInMonth,
@@ -1904,11 +1934,13 @@
           otRegHours,
           otNightHours,
           activeConfig.hourlyRate,
-          activeConfig.bonusPercent
+          activeConfig.bonusPercent,
+          holidayWorkDays
         );
         salaryTotal.textContent = formatRub(pay.total);
 
         const parts = ["Оклад " + formatRub(pay.salary)];
+        if (holidayWorkDays > 0 && pay.holidayPay > 0) parts.push("праздники ×2: " + formatRub(pay.holidayPay));
         if (vacDays > 0) parts.push("отпуск " + formatRub(pay.vacationPay));
         if (sickDays > 0) parts.push("больничный " + formatRub(pay.sickPay));
         if (otRegHours > 0 || otNightHours > 0) parts.push("переработка " + formatRub(pay.overtimePay));
@@ -1943,6 +1975,7 @@
         const isExtraWork = !isVac && !isSick && !shift.isWork && state.extraWork.has(key);
         const otEntry = state.overtime[key];
         const hasOt = Boolean(otEntry && (otEntry.regular > 0 || otEntry.night > 0));
+        const holidayName = getHolidayName(p.m, p.d);
         const otSuffix = hasOt
           ? " • Переработка: " + [
               otEntry.regular > 0 ? otEntry.regular + " ч" : "",
@@ -1981,7 +2014,7 @@
           dayInfoSickBtn.textContent = "Больничный";
           dayInfoSickBtn.style.display = "inline-block";
         } else if (shift.isWork) {
-          dayInfoStatus.textContent = "Смена " + shift.pos + " из " + shift.len + otSuffix;
+          dayInfoStatus.textContent = "Смена " + shift.pos + " из " + shift.len + (holidayName ? " • " + holidayName + " (оплата ×2)" : "") + otSuffix;
           dayInfoBadge.textContent = "Рабочий";
           dayInfoBadge.className = "day-info-badge badge-work";
           dayInfoActionBtn.textContent = "Выходной";
@@ -1990,7 +2023,7 @@
           dayInfoSickBtn.textContent = "Больничный";
           dayInfoSickBtn.style.display = "inline-block";
         } else if (isExtraWork) {
-          dayInfoStatus.textContent = "Назначен вместо выходного" + otSuffix;
+          dayInfoStatus.textContent = "Назначен вместо выходного" + (holidayName ? " • " + holidayName + " (оплата ×2)" : "") + otSuffix;
           dayInfoBadge.textContent = "Рабочий";
           dayInfoBadge.className = "day-info-badge badge-extra-work";
           dayInfoActionBtn.textContent = "Вернуть выходной";
@@ -2598,7 +2631,8 @@
             };
           },
           calculateMonthPay: calculateMonthPay,
-          getScheduleIds: function () { return Object.keys(SCHEDULES); }
+          getScheduleIds: function () { return Object.keys(SCHEDULES); },
+          getHolidayName: getHolidayName
         };
       }
 
