@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Календарь смен и отпусков</title>
+  <title>График 2/2/3 — Календарь смен и отпусков</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -20,11 +20,17 @@
       --extra-work-bg: #881337;
       --extra-work-border: #e11d48;
       --extra-work-glow: rgba(159, 18, 57, 0.48);
-      --vac-bg: #3b82f6;
-      --vac-glow: rgba(59, 130, 246, 0.38);
+      --sick-bg: #64748b;
+      --sick-glow: rgba(100, 116, 139, 0.32);
+      --ot-dot: #f59e0b;
+      --salary-accent: #3b82f6;
+      --btn-blue: #3b82f6;
+      --btn-blue-glow: rgba(59, 130, 246, 0.38);
+      --vac-bg: #38bdf8;
+      --vac-glow: rgba(56, 189, 248, 0.4);
       --vac-text: #ffffff;
       --off-bg: rgba(148, 163, 184, 0.08);
-      --today-ring: #f97316;
+      --today-ring: #f59e0b;
       --range-bg: rgba(59, 130, 246, 0.18);
       --accent: #38bdf8;
       --danger: #f87171;
@@ -48,11 +54,17 @@
       --extra-work-bg: #881337;
       --extra-work-border: #be123c;
       --extra-work-glow: rgba(136, 19, 55, 0.3);
-      --vac-bg: #2563eb;
-      --vac-glow: rgba(37, 99, 235, 0.28);
+      --sick-bg: #94a3b8;
+      --sick-glow: rgba(148, 163, 184, 0.3);
+      --ot-dot: #d97706;
+      --salary-accent: #2563eb;
+      --btn-blue: #2563eb;
+      --btn-blue-glow: rgba(37, 99, 235, 0.28);
+      --vac-bg: #0ea5e9;
+      --vac-glow: rgba(14, 165, 233, 0.32);
       --vac-text: #ffffff;
       --off-bg: rgba(15, 23, 42, 0.04);
-      --today-ring: #ea580c;
+      --today-ring: #f59e0b;
       --range-bg: rgba(37, 99, 235, 0.12);
       --accent: #0284c7;
       --danger: #dc2626;
@@ -240,9 +252,9 @@
     }
 
     .mode-btn.active {
-      background: var(--vac-bg);
+      background: var(--btn-blue);
       color: #ffffff;
-      box-shadow: 0 4px 12px var(--vac-glow);
+      box-shadow: 0 4px 12px var(--btn-blue-glow);
     }
 
     .range-hint {
@@ -405,10 +417,34 @@
       border: 1px solid rgba(251, 113, 133, 0.35);
     }
 
+    .day-cell.sick .day-circle {
+      background: var(--sick-bg);
+      color: #ffffff;
+      box-shadow: 0 4px 12px var(--sick-glow);
+    }
+
     .day-cell.past-mark .day-circle {
       opacity: 0.42;
       filter: saturate(0.5);
       box-shadow: none !important;
+    }
+
+    .overtime-dot {
+      position: absolute;
+      bottom: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--ot-dot);
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.65);
+    }
+
+    .overtime-dot.with-work-dot {
+      transform: translateX(5px);
+    }
+
+    .orig-work-dot.with-ot-dot {
+      transform: translateX(-5px);
     }
 
     .day-cell.vacation .day-circle {
@@ -433,7 +469,7 @@
     }
 
     .day-cell.selected .day-circle {
-      transform: scale(1.14);
+      transform: scale(1.20);
     }
 
     .day-cell.range-start .day-circle {
@@ -494,8 +530,13 @@
     }
 
     .badge-vac {
-      background: rgba(59, 130, 246, 0.18);
-      color: #60a5fa;
+      background: rgba(14, 165, 233, 0.18);
+      color: #38bdf8;
+    }
+
+    body.light .badge-vac {
+      background: rgba(14, 165, 233, 0.14);
+      color: #0284c7;
     }
 
     .badge-off {
@@ -513,12 +554,44 @@
       color: #881337;
     }
 
+    .badge-sick {
+      background: rgba(100, 116, 139, 0.25);
+      color: #cbd5e1;
+    }
+
+    body.light .badge-sick {
+      background: rgba(100, 116, 139, 0.18);
+      color: #475569;
+    }
+
     .day-info-right {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
       gap: 4px;
       flex-shrink: 0;
+    }
+
+    .day-actions-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .day-action-btn.sick-btn,
+    body.light .day-action-btn.sick-btn {
+      color: var(--text-muted);
+    }
+
+    .day-action-btn.ot-btn,
+    body.light .day-action-btn.ot-btn {
+      color: var(--ot-dot);
+    }
+
+    .day-action-btn.make-off,
+    body.light .day-action-btn.make-off {
+      color: var(--text-muted);
     }
 
     .day-action-btn {
@@ -554,8 +627,56 @@
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 8px;
+    }
+
+    .stats-grid .stat-card {
+      grid-column: span 2;
+    }
+
+    .stats-grid .stat-card:nth-child(4),
+    .stats-grid .stat-card:nth-child(5) {
+      grid-column: span 3;
+    }
+
+    .stat-value.sick-c { color: var(--sick-bg); }
+    .stat-value.ot-c { color: var(--ot-dot); }
+
+    .salary-card {
+      border-left: 4px solid var(--salary-accent);
+    }
+
+    .salary-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .salary-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .salary-total {
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--salary-accent);
+      letter-spacing: -0.02em;
+    }
+
+    .salary-breakdown {
+      font-size: 0.8rem;
+      color: var(--text);
+      line-height: 1.5;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
     }
 
     .stat-card {
@@ -790,7 +911,7 @@
       font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      background: var(--vac-bg);
+      background: var(--btn-blue);
       color: #fff;
     }
 
@@ -850,8 +971,15 @@
       font-family: inherit;
       font-size: 0.92rem;
       font-weight: 600;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       color-scheme: dark;
+    }
+
+    .fields-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 4px;
     }
 
     body.light .date-input {
@@ -878,11 +1006,12 @@
         padding: 28px 24px 48px;
         display: grid;
         grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
-        grid-template-rows: auto auto auto 1fr;
+        grid-template-rows: auto auto auto auto 1fr;
         grid-template-areas:
           "header   header"
           "calendar banner"
           "calendar stats"
+          "calendar salary"
           "calendar streaks";
         column-gap: 20px;
         row-gap: 14px;
@@ -907,8 +1036,13 @@
 
       .stats-grid {
         grid-area: stats;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(6, 1fr);
         gap: 10px;
+      }
+
+      .salary-card {
+        grid-area: salary;
+        padding: 16px 18px;
       }
 
       .streaks-card {
@@ -1004,7 +1138,11 @@
         </div>
         <div class="day-info-right">
           <div class="day-info-badge badge-off" id="dayInfoBadge">—</div>
-          <button type="button" class="day-action-btn" id="dayInfoActionBtn" style="display: none;">Назначить рабочим</button>
+          <div class="day-actions-row">
+            <button type="button" class="day-action-btn" id="dayInfoActionBtn" style="display: none;">Назначить рабочим</button>
+            <button type="button" class="day-action-btn sick-btn" id="dayInfoSickBtn" style="display: none;">Больничный</button>
+            <button type="button" class="day-action-btn ot-btn" id="dayInfoOtBtn" style="display: none;">Переработка</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1023,12 +1161,24 @@
         <div class="stat-label">Отпуск <br>(дней)</div>
       </div>
       <div class="stat-card">
-        <div class="stat-value streak-c" id="statMaxStreak">0</div>
-        <div class="stat-label">Макс. отдых <br>подряд</div>
+        <div class="stat-value sick-c" id="statSick">0</div>
+        <div class="stat-label">Больничных <br>(дней)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value ot-c" id="statOvertime">0</div>
+        <div class="stat-label">Переработка <br>(дней)</div>
       </div>
     </section>
 
-    <section class="card streaks-card" aria-label="Отпуска и серии выходных">
+    <section class="card salary-card" id="salaryCard" aria-label="Расчёт зарплаты за месяц">
+      <div class="salary-header">
+        <div class="salary-title">За месяц выходит</div>
+        <div class="salary-total" id="salaryTotal">0 ₽</div>
+      </div>
+      <div class="salary-breakdown" id="salaryBreakdown">Оклад 0 ₽</div>
+    </section>
+
+    <section class="card streaks-card" id="streaksCard" aria-label="Отпуска и серии выходных" style="display: none;">
       <div class="section-head">
         <h2>Отпуска и дни отдыха подряд</h2>
         <button type="button" class="clear-btn" id="clearAllBtn" disabled>Очистить</button>
@@ -1044,9 +1194,40 @@
       <div class="schedule-grid" id="scheduleOptions"></div>
       <label class="field-label" for="anchorDateInput">Первый рабочий день</label>
       <input type="date" class="date-input" id="anchorDateInput" />
+      <div class="fields-row">
+        <div>
+          <label class="field-label" for="hourlyRateInput">Оклад за час (₽)</label>
+          <input type="number" class="date-input" id="hourlyRateInput" min="0" step="1" placeholder="0" inputmode="decimal" />
+        </div>
+        <div>
+          <label class="field-label" for="bonusPercentInput">Премия (%)</label>
+          <input type="number" class="date-input" id="bonusPercentInput" min="0" max="500" step="1" placeholder="40" inputmode="decimal" />
+        </div>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" id="cancelScheduleBtn">Отмена</button>
         <button type="button" class="btn-primary" id="saveScheduleBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="overtimeModal" role="dialog" aria-modal="true" aria-labelledby="overtimeModalTitle">
+    <div class="modal">
+      <h3 id="overtimeModalTitle">Переработка</h3>
+      <p id="overtimeModalDate" style="margin-bottom: 12px;">Укажите часы переработки за выбранный день.</p>
+      <div class="fields-row">
+        <div>
+          <label class="field-label" for="otNightInput">Ночные часы (×2)</label>
+          <input type="number" class="date-input" id="otNightInput" min="0" max="24" step="0.5" placeholder="0" inputmode="decimal" />
+        </div>
+        <div>
+          <label class="field-label" for="otRegularInput">Обычные часы</label>
+          <input type="number" class="date-input" id="otRegularInput" min="0" max="24" step="0.5" placeholder="0" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelOtBtn">Отмена</button>
+        <button type="button" class="btn-primary" id="saveOtBtn">Применить</button>
       </div>
     </div>
   </div>
@@ -1082,11 +1263,6 @@
           desc: "Цикл 14 дн.",
           pattern: [1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0]
         },
-        "5/2": {
-          label: "5/2",
-          desc: "5 раб. / 2 вых.",
-          pattern: [1, 1, 1, 1, 1, 0, 0]
-        },
         "2/2": {
           label: "2/2",
           desc: "2 раб. / 2 вых.",
@@ -1111,6 +1287,8 @@
       const SCHEDULE_KEY = "shift_223_config_v1";
       const EXTRA_WORK_KEY = "shift_223_extra_work_v1";
       const EXTRA_OFF_KEY = "shift_223_extra_off_v1";
+      const SICK_KEY = "shift_223_sick_v1";
+      const OVERTIME_KEY = "shift_223_overtime_v1";
 
       const MONTHS_NOM = [
         "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
@@ -1164,21 +1342,28 @@
       function loadScheduleConfig() {
         try {
           const raw = localStorage.getItem(SCHEDULE_KEY);
-          if (!raw) return { id: DEFAULT_SCHEDULE_ID, anchorKey: DEFAULT_ANCHOR_KEY };
+          if (!raw) return { id: DEFAULT_SCHEDULE_ID, anchorKey: DEFAULT_ANCHOR_KEY, hourlyRate: 0, bonusPercent: 40 };
           const obj = JSON.parse(raw);
           const id = obj && SCHEDULES[obj.id] ? obj.id : DEFAULT_SCHEDULE_ID;
           const anchorKey = obj && typeof obj.anchorKey === "string" && /^\d{4}-\d{2}-\d{2}$/.test(obj.anchorKey)
             ? obj.anchorKey
             : DEFAULT_ANCHOR_KEY;
-          return { id: id, anchorKey: anchorKey };
+          const hourlyRate = obj && typeof obj.hourlyRate === "number" && obj.hourlyRate >= 0 ? obj.hourlyRate : 0;
+          const bonusPercent = obj && typeof obj.bonusPercent === "number" && obj.bonusPercent >= 0 ? obj.bonusPercent : 40;
+          return { id: id, anchorKey: anchorKey, hourlyRate: hourlyRate, bonusPercent: bonusPercent };
         } catch (err) {
-          return { id: DEFAULT_SCHEDULE_ID, anchorKey: DEFAULT_ANCHOR_KEY };
+          return { id: DEFAULT_SCHEDULE_ID, anchorKey: DEFAULT_ANCHOR_KEY, hourlyRate: 0, bonusPercent: 40 };
         }
       }
 
-      function saveScheduleConfig(id, anchorKey) {
+      function saveScheduleConfig(id, anchorKey, hourlyRate, bonusPercent) {
         try {
-          localStorage.setItem(SCHEDULE_KEY, JSON.stringify({ id: id, anchorKey: anchorKey }));
+          localStorage.setItem(SCHEDULE_KEY, JSON.stringify({
+            id: id,
+            anchorKey: anchorKey,
+            hourlyRate: hourlyRate,
+            bonusPercent: bonusPercent
+          }));
         } catch (err) {
           // ignore
         }
@@ -1255,9 +1440,11 @@
         return Boolean(es && es.has(key) && !vs.has(key) && !isScheduledWorkKey(key));
       }
 
-      function isEffectiveWorkKey(key, vacSet, extraSet, extraOffSet) {
+      function isEffectiveWorkKey(key, vacSet, extraSet, extraOffSet, sickSet) {
         const eos = extraOffSet !== undefined ? extraOffSet : state.extraOff;
+        const ss = sickSet !== undefined ? sickSet : state.sickDays;
         if (vacSet.has(key)) return false;
+        if (ss && ss.has(key)) return false;
         if (isScheduledWorkKey(key)) return !(eos && eos.has(key));
         return Boolean(extraSet && extraSet.has(key));
       }
@@ -1410,6 +1597,60 @@
         }
       }
 
+      function loadSickDays() {
+        try {
+          const raw = localStorage.getItem(SICK_KEY);
+          if (!raw) return new Set();
+          const arr = JSON.parse(raw);
+          if (!Array.isArray(arr)) return new Set();
+          const valid = new Set();
+          for (let i = 0; i < arr.length; i++) {
+            if (typeof arr[i] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(arr[i])) {
+              valid.add(arr[i]);
+            }
+          }
+          return valid;
+        } catch (err) {
+          return new Set();
+        }
+      }
+
+      function saveSickDays(sickSet) {
+        try {
+          localStorage.setItem(SICK_KEY, JSON.stringify(Array.from(sickSet).sort()));
+        } catch (err) {
+          // ignore
+        }
+      }
+
+      function loadOvertime() {
+        try {
+          const raw = localStorage.getItem(OVERTIME_KEY);
+          if (!raw) return {};
+          const obj = JSON.parse(raw);
+          if (!obj || typeof obj !== "object") return {};
+          const clean = {};
+          Object.keys(obj).forEach(function (k) {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(k) && obj[k] && typeof obj[k] === "object") {
+              const reg = Math.max(0, Number(obj[k].regular) || 0);
+              const night = Math.max(0, Number(obj[k].night) || 0);
+              if (reg > 0 || night > 0) clean[k] = { regular: reg, night: night };
+            }
+          });
+          return clean;
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function saveOvertime(otMap) {
+        try {
+          localStorage.setItem(OVERTIME_KEY, JSON.stringify(otMap));
+        } catch (err) {
+          // ignore
+        }
+      }
+
       function loadTheme() {
         try {
           return localStorage.getItem(THEME_KEY) || "light";
@@ -1436,6 +1677,8 @@
         vacations: loadVacations(),
         extraWork: loadExtraWork(),
         extraOff: loadExtraOff(),
+        sickDays: loadSickDays(),
+        overtime: loadOvertime(),
         mode: "single", // "single" | "range"
         rangeStartKey: null,
         theme: loadTheme()
@@ -1447,8 +1690,16 @@
       const scheduleModal = document.getElementById("scheduleModal");
       const scheduleOptions = document.getElementById("scheduleOptions");
       const anchorDateInput = document.getElementById("anchorDateInput");
+      const hourlyRateInput = document.getElementById("hourlyRateInput");
+      const bonusPercentInput = document.getElementById("bonusPercentInput");
       const cancelScheduleBtn = document.getElementById("cancelScheduleBtn");
       const saveScheduleBtn = document.getElementById("saveScheduleBtn");
+      const overtimeModal = document.getElementById("overtimeModal");
+      const overtimeModalDate = document.getElementById("overtimeModalDate");
+      const otNightInput = document.getElementById("otNightInput");
+      const otRegularInput = document.getElementById("otRegularInput");
+      const cancelOtBtn = document.getElementById("cancelOtBtn");
+      const saveOtBtn = document.getElementById("saveOtBtn");
       const todaySubtitle = document.getElementById("todaySubtitle");
       const todayBanner = document.getElementById("todayBanner");
       const todayBtn = document.getElementById("todayBtn");
@@ -1468,10 +1719,16 @@
       const dayInfoStatus = document.getElementById("dayInfoStatus");
       const dayInfoBadge = document.getElementById("dayInfoBadge");
       const dayInfoActionBtn = document.getElementById("dayInfoActionBtn");
+      const dayInfoSickBtn = document.getElementById("dayInfoSickBtn");
+      const dayInfoOtBtn = document.getElementById("dayInfoOtBtn");
       const statWork = document.getElementById("statWork");
       const statOff = document.getElementById("statOff");
       const statVac = document.getElementById("statVac");
-      const statMaxStreak = document.getElementById("statMaxStreak");
+      const statSick = document.getElementById("statSick");
+      const statOvertime = document.getElementById("statOvertime");
+      const salaryTotal = document.getElementById("salaryTotal");
+      const salaryBreakdown = document.getElementById("salaryBreakdown");
+      const streaksCard = document.getElementById("streaksCard");
       const streaksList = document.getElementById("streaksList");
       const clearAllBtn = document.getElementById("clearAllBtn");
       const toastEl = document.getElementById("toast");
@@ -1511,7 +1768,10 @@
         let workCount = 0;
         let offCount = 0;
         let vacCount = 0;
-        let maxStreak = 0;
+        let sickCount = 0;
+        let otDaysCount = 0;
+        let otRegularSum = 0;
+        let otNightSum = 0;
 
         for (let i = 0; i < totalCells; i++) {
           const dayDelta = i - startOffset;
@@ -1520,8 +1780,11 @@
           const isCurrentMonth = cellDate.m === month && cellDate.y === year;
           const scheduledWork = isScheduledWork(cellDate.y, cellDate.m, cellDate.d);
           const isVac = state.vacations.has(key);
-          const isForcedOff = !isVac && scheduledWork && state.extraOff.has(key);
-          const isExtraWork = !isVac && !scheduledWork && state.extraWork.has(key);
+          const isSick = !isVac && state.sickDays.has(key);
+          const isForcedOff = !isVac && !isSick && scheduledWork && state.extraOff.has(key);
+          const isExtraWork = !isVac && !isSick && !scheduledWork && state.extraWork.has(key);
+          const otEntry = state.overtime[key];
+          const hasOt = Boolean(otEntry && (otEntry.regular > 0 || otEntry.night > 0));
           const isPast = key < todayKey;
           const isToday = key === todayKey;
           const isSelected = key === state.selectedKey;
@@ -1530,16 +1793,17 @@
           if (computeStats && isCurrentMonth) {
             if (isVac) {
               vacCount++;
+            } else if (isSick) {
+              sickCount++;
             } else if ((scheduledWork && !isForcedOff) || isExtraWork) {
               workCount++;
             } else {
               offCount++;
             }
-            if (isNonWorkingKey(key, state.vacations, state.extraWork, state.extraOff)) {
-              const st = getRestStreakForKey(key, state.vacations, state.extraWork, state.extraOff);
-              if (st && st.totalDays > maxStreak) {
-                maxStreak = st.totalDays;
-              }
+            if (hasOt) {
+              otDaysCount++;
+              otRegularSum += otEntry.regular;
+              otNightSum += otEntry.night;
             }
           }
 
@@ -1547,11 +1811,14 @@
           btn.type = "button";
           btn.className = "day-cell";
           btn.setAttribute("data-key", key);
-          btn.setAttribute("aria-label", formatFullDate(key) + (isVac ? ", отпуск" : isExtraWork ? ", дополнительный рабочий день" : isForcedOff ? ", назначенный выходной" : scheduledWork ? ", рабочий день" : ", выходной"));
+          btn.setAttribute("aria-label", formatFullDate(key) + (isVac ? ", отпуск" : isSick ? ", больничный" : isExtraWork ? ", дополнительный рабочий день" : isForcedOff ? ", назначенный выходной" : scheduledWork ? ", рабочий день" : ", выходной"));
 
           if (!isCurrentMonth) btn.classList.add("other-month");
           if (isVac) {
             btn.classList.add("vacation");
+            if (isPast) btn.classList.add("past-mark");
+          } else if (isSick) {
+            btn.classList.add("sick");
             if (isPast) btn.classList.add("past-mark");
           } else if (scheduledWork && !isForcedOff) {
             btn.classList.add("work");
@@ -1569,11 +1836,19 @@
           circle.className = "day-circle";
           circle.textContent = String(cellDate.d);
 
-          if (isVac && scheduledWork) {
+          const showWorkDot = isVac && scheduledWork;
+          if (showWorkDot) {
             const dot = document.createElement("span");
-            dot.className = "orig-work-dot";
+            dot.className = "orig-work-dot" + (hasOt ? " with-ot-dot" : "");
             dot.title = "Перекрывает рабочую смену";
             circle.appendChild(dot);
+          }
+
+          if (hasOt) {
+            const otDot = document.createElement("span");
+            otDot.className = "overtime-dot" + (showWorkDot ? " with-work-dot" : "");
+            otDot.title = "Переработка";
+            circle.appendChild(otDot);
           }
 
           btn.appendChild(circle);
@@ -1584,8 +1859,62 @@
           statWork.textContent = String(workCount);
           statOff.textContent = String(offCount);
           statVac.textContent = String(vacCount);
-          statMaxStreak.textContent = String(maxStreak);
+          statSick.textContent = String(sickCount);
+          statOvertime.textContent = String(otDaysCount);
+          renderSalary(month, daysInMonth, workCount, vacCount, sickCount, otRegularSum, otNightSum);
         }
+      }
+
+      function formatRub(val) {
+        return Math.round(val).toLocaleString("ru-RU") + " ₽";
+      }
+
+      // Расчёт выплаты за месяц по заданным формулам
+      function calculateMonthPay(month, daysInMonth, workDays, vacDays, sickDays, otRegHours, otNightHours, hourlyRate, bonusPercent) {
+        const rate = Math.max(0, Number(hourlyRate) || 0);
+        const bonusPct = Math.max(0, Number(bonusPercent) || 0);
+        const baseSalary = 15 * 11 * rate * 0.87;
+        const salary = workDays * 11 * rate * 0.87;
+        const vacationPay = (baseSalary / daysInMonth) * vacDays;
+        const sickPay = (baseSalary / daysInMonth) * sickDays;
+        const overtimePay = otRegHours * rate * 0.87 + otNightHours * rate * 2 * 0.87;
+        // Премия только раз в квартал: январь (0), апрель (3), июль (6), октябрь (9)
+        const isBonusMonth = month === 0 || month === 3 || month === 6 || month === 9;
+        const bonusPay = isBonusMonth ? baseSalary * (bonusPct / 100) : 0;
+        const total = salary + vacationPay + sickPay + overtimePay + bonusPay;
+        return {
+          baseSalary: baseSalary,
+          salary: salary,
+          vacationPay: vacationPay,
+          sickPay: sickPay,
+          overtimePay: overtimePay,
+          bonusPay: bonusPay,
+          total: total,
+          isBonusMonth: isBonusMonth
+        };
+      }
+
+      function renderSalary(month, daysInMonth, workDays, vacDays, sickDays, otRegHours, otNightHours) {
+        const pay = calculateMonthPay(
+          month,
+          daysInMonth,
+          workDays,
+          vacDays,
+          sickDays,
+          otRegHours,
+          otNightHours,
+          activeConfig.hourlyRate,
+          activeConfig.bonusPercent
+        );
+        salaryTotal.textContent = formatRub(pay.total);
+
+        const parts = ["Оклад " + formatRub(pay.salary)];
+        if (vacDays > 0) parts.push("отпуск " + formatRub(pay.vacationPay));
+        if (sickDays > 0) parts.push("больничный " + formatRub(pay.sickPay));
+        if (otRegHours > 0 || otNightHours > 0) parts.push("переработка " + formatRub(pay.overtimePay));
+        if (pay.isBonusMonth && pay.bonusPay > 0) parts.push("премия " + formatRub(pay.bonusPay));
+
+        salaryBreakdown.textContent = parts.join(" + ");
       }
 
       function renderCalendar() {
@@ -1609,8 +1938,17 @@
         const p = parseKey(key);
         const shift = getShiftPosition(p.y, p.m, p.d);
         const isVac = state.vacations.has(key);
-        const isForcedOff = !isVac && shift.isWork && state.extraOff.has(key);
-        const isExtraWork = !isVac && !shift.isWork && state.extraWork.has(key);
+        const isSick = !isVac && state.sickDays.has(key);
+        const isForcedOff = !isVac && !isSick && shift.isWork && state.extraOff.has(key);
+        const isExtraWork = !isVac && !isSick && !shift.isWork && state.extraWork.has(key);
+        const otEntry = state.overtime[key];
+        const hasOt = Boolean(otEntry && (otEntry.regular > 0 || otEntry.night > 0));
+        const otSuffix = hasOt
+          ? " • Переработка: " + [
+              otEntry.regular > 0 ? otEntry.regular + " ч" : "",
+              otEntry.night > 0 ? otEntry.night + " н.ч." : ""
+            ].filter(Boolean).join(" + ")
+          : "";
 
         dayInfoDate.textContent = formatFullDate(key);
 
@@ -1619,60 +1957,81 @@
           const streakText = streak
             ? "Отдых подряд: " + streak.totalDays + " " + pluralDays(streak.totalDays) + " (" + formatShortKey(streak.startKey) + " – " + formatShortKey(streak.endKey) + ")"
             : "День отпуска";
-          dayInfoStatus.textContent = (shift.isWork ? "Вместо рабочей смены • " : "На выходном дне • ") + streakText;
+          dayInfoStatus.textContent = (shift.isWork ? "Вместо рабочей смены • " : "На выходном дне • ") + streakText + otSuffix;
           dayInfoBadge.textContent = "Отпуск";
           dayInfoBadge.className = "day-info-badge badge-vac";
           dayInfoActionBtn.style.display = "none";
+          dayInfoSickBtn.style.display = "none";
+        } else if (isSick) {
+          dayInfoStatus.textContent = "Отмечен как больничный" + otSuffix;
+          dayInfoBadge.textContent = "Больничный";
+          dayInfoBadge.className = "day-info-badge badge-sick";
+          dayInfoActionBtn.style.display = "none";
+          dayInfoSickBtn.textContent = "Убрать больничный";
+          dayInfoSickBtn.style.display = "inline-block";
         } else if (isForcedOff) {
           const streak = getRestStreakForKey(key, state.vacations, state.extraWork, state.extraOff);
           const total = streak ? streak.totalDays : 1;
-          dayInfoStatus.textContent = "Отдых подряд: " + total + " " + pluralDays(total) + " (вместо смены)";
+          dayInfoStatus.textContent = "Отдых подряд: " + total + " " + pluralDays(total) + " (вместо смены)" + otSuffix;
           dayInfoBadge.textContent = "Выходной";
           dayInfoBadge.className = "day-info-badge badge-off";
           dayInfoActionBtn.textContent = "Вернуть рабочий";
           dayInfoActionBtn.className = "day-action-btn";
           dayInfoActionBtn.style.display = "inline-block";
+          dayInfoSickBtn.textContent = "Больничный";
+          dayInfoSickBtn.style.display = "inline-block";
         } else if (shift.isWork) {
-          dayInfoStatus.textContent = "Смена " + shift.pos + " из " + shift.len + " (график " + SCHEDULES[activeConfig.id].label + ")";
+          dayInfoStatus.textContent = "Смена " + shift.pos + " из " + shift.len + otSuffix;
           dayInfoBadge.textContent = "Рабочий";
           dayInfoBadge.className = "day-info-badge badge-work";
-          dayInfoActionBtn.textContent = "Сделать выходным";
+          dayInfoActionBtn.textContent = "Выходной";
           dayInfoActionBtn.className = "day-action-btn make-off";
           dayInfoActionBtn.style.display = "inline-block";
+          dayInfoSickBtn.textContent = "Больничный";
+          dayInfoSickBtn.style.display = "inline-block";
         } else if (isExtraWork) {
-          dayInfoStatus.textContent = "Назначен вместо выходного";
+          dayInfoStatus.textContent = "Назначен вместо выходного" + otSuffix;
           dayInfoBadge.textContent = "Рабочий";
           dayInfoBadge.className = "day-info-badge badge-extra-work";
           dayInfoActionBtn.textContent = "Вернуть выходной";
           dayInfoActionBtn.className = "day-action-btn return-off";
           dayInfoActionBtn.style.display = "inline-block";
+          dayInfoSickBtn.textContent = "Больничный";
+          dayInfoSickBtn.style.display = "inline-block";
         } else {
           const streak = getRestStreakForKey(key, state.vacations, state.extraWork, state.extraOff);
           const total = streak ? streak.totalDays : shift.len;
-          dayInfoStatus.textContent = "Отдых подряд: " + total + " " + pluralDays(total) + " (обычный день " + shift.pos + " из " + shift.len + ")";
+          dayInfoStatus.textContent = "Отдых подряд: " + total + " " + pluralDays(total) + " (обычный день " + shift.pos + " из " + shift.len + ")" + otSuffix;
           dayInfoBadge.textContent = "Выходной";
           dayInfoBadge.className = "day-info-badge badge-off";
           dayInfoActionBtn.textContent = "Назначить рабочим";
           dayInfoActionBtn.className = "day-action-btn";
           dayInfoActionBtn.style.display = "inline-block";
+          dayInfoSickBtn.textContent = "Больничный";
+          dayInfoSickBtn.style.display = "inline-block";
         }
+
+        dayInfoOtBtn.textContent = hasOt ? "Убрать переработку" : "Переработка";
+        dayInfoOtBtn.style.display = "inline-block";
       }
 
       function renderStreaks() {
+        const viewPrefix = state.viewYear + "-" + pad2(state.viewMonth + 1) + "-";
         const allStreaks = computeVacationStreaks(state.vacations);
         const streaks = allStreaks.filter(function (st) {
-          return st.endKey >= todayKey;
+          if (st.endKey < todayKey) return false;
+          return st.vacKeys.some(function (vk) {
+            return vk.indexOf(viewPrefix) === 0;
+          });
         });
         clearAllBtn.disabled = state.vacations.size === 0;
         streaksList.innerHTML = "";
 
         if (streaks.length === 0) {
-          const empty = document.createElement("div");
-          empty.className = "empty-state";
-          empty.textContent = "Отметьте отпуск на календаре — синие кружки появятся на датах, а здесь покажется, сколько нерабочих дней получится подряд с учётом обычных выходных.";
-          streaksList.appendChild(empty);
+          streaksCard.style.display = "none";
           return;
         }
+        streaksCard.style.display = "";
 
         streaks.forEach(function (st) {
           const card = document.createElement("div");
@@ -1835,6 +2194,8 @@
           state.viewYear = d.getUTCFullYear();
           state.viewMonth = d.getUTCMonth();
           renderCalendar();
+          renderDayInfo();
+          renderStreaks();
           isMonthAnimating = false;
         }
         calendarTrack.addEventListener("transitionend", finish);
@@ -1847,16 +2208,22 @@
 
       function handleDayTap(key) {
         const p = parseKey(key);
-        if (p.m !== state.viewMonth || p.y !== state.viewYear) {
-          state.viewYear = p.y;
-          state.viewMonth = p.m;
-        }
+        const monthDiff = (p.y - state.viewYear) * 12 + (p.m - state.viewMonth);
         state.selectedKey = key;
 
         if (state.mode === "single") {
+          if (monthDiff !== 0) {
+            animateToMonth(monthDiff > 0 ? 1 : -1);
+            return;
+          }
           renderCalendar();
           renderDayInfo();
           return;
+        }
+
+        if (monthDiff !== 0) {
+          state.viewYear = p.y;
+          state.viewMonth = p.m;
         }
 
         // Режим выбора диапазона
@@ -1934,6 +2301,61 @@
           renderAll();
           showToast("Назначен рабочий день: " + formatShortKey(key));
         }
+      });
+
+      dayInfoSickBtn.addEventListener("click", function () {
+        const key = state.selectedKey;
+        if (state.vacations.has(key)) return;
+        if (state.sickDays.has(key)) {
+          state.sickDays.delete(key);
+          saveSickDays(state.sickDays);
+          renderAll();
+          showToast("Больничный снят: " + formatShortKey(key));
+        } else {
+          state.sickDays.add(key);
+          saveSickDays(state.sickDays);
+          renderAll();
+          showToast("Больничный: " + formatShortKey(key));
+        }
+      });
+
+      dayInfoOtBtn.addEventListener("click", function () {
+        const key = state.selectedKey;
+        if (state.overtime[key]) {
+          delete state.overtime[key];
+          saveOvertime(state.overtime);
+          renderAll();
+          showToast("Переработка убрана: " + formatShortKey(key));
+          return;
+        }
+        overtimeModalDate.textContent = formatFullDate(key);
+        otNightInput.value = "";
+        otRegularInput.value = "";
+        overtimeModal.classList.add("open");
+      });
+
+      cancelOtBtn.addEventListener("click", function () {
+        overtimeModal.classList.remove("open");
+      });
+
+      overtimeModal.addEventListener("click", function (ev) {
+        if (ev.target === overtimeModal) overtimeModal.classList.remove("open");
+      });
+
+      saveOtBtn.addEventListener("click", function () {
+        const key = state.selectedKey;
+        const night = Math.max(0, Number(String(otNightInput.value).replace(",", ".")) || 0);
+        const reg = Math.max(0, Number(String(otRegularInput.value).replace(",", ".")) || 0);
+        if (night === 0 && reg === 0) {
+          delete state.overtime[key];
+          showToast("Часы не указаны");
+        } else {
+          state.overtime[key] = { regular: reg, night: night };
+          showToast("Переработка сохранена: " + formatShortKey(key));
+        }
+        saveOvertime(state.overtime);
+        overtimeModal.classList.remove("open");
+        renderAll();
       });
 
       calendarGrid.addEventListener("click", function (ev) {
@@ -2127,6 +2549,8 @@
       scheduleTitleBtn.addEventListener("click", function () {
         draftScheduleId = activeConfig.id;
         anchorDateInput.value = activeConfig.anchorKey;
+        hourlyRateInput.value = activeConfig.hourlyRate > 0 ? String(activeConfig.hourlyRate) : "0";
+        bonusPercentInput.value = String(activeConfig.bonusPercent);
         renderScheduleOptions();
         scheduleModal.classList.add("open");
       });
@@ -2145,11 +2569,14 @@
           showToast("Выберите дату первого рабочего дня");
           return;
         }
-        activeConfig = { id: draftScheduleId, anchorKey: picked };
-        saveScheduleConfig(activeConfig.id, activeConfig.anchorKey);
+        const hourlyRate = Math.max(0, Number(String(hourlyRateInput.value).replace(",", ".")) || 0);
+        const bonusPercentRaw = String(bonusPercentInput.value).trim();
+        const bonusPercent = bonusPercentRaw === "" ? 40 : Math.max(0, Number(bonusPercentRaw.replace(",", ".")) || 0);
+        activeConfig = { id: draftScheduleId, anchorKey: picked, hourlyRate: hourlyRate, bonusPercent: bonusPercent };
+        saveScheduleConfig(activeConfig.id, activeConfig.anchorKey, activeConfig.hourlyRate, activeConfig.bonusPercent);
         scheduleModal.classList.remove("open");
         renderAll();
-        showToast("График " + SCHEDULES[activeConfig.id].label + " с " + formatShortKey(picked));
+        showToast("График " + SCHEDULES[activeConfig.id].label + " сохранён");
       });
 
       // Экспорт функций только для автотестов (если среда Node)
@@ -2163,8 +2590,15 @@
           getTodayBannerInfo: getTodayBannerInfo,
           setScheduleConfig: function (id, anchorKey) {
             if (!SCHEDULES[id]) throw new Error("Unknown schedule: " + id);
-            activeConfig = { id: id, anchorKey: anchorKey };
-          }
+            activeConfig = {
+              id: id,
+              anchorKey: anchorKey,
+              hourlyRate: activeConfig.hourlyRate,
+              bonusPercent: activeConfig.bonusPercent
+            };
+          },
+          calculateMonthPay: calculateMonthPay,
+          getScheduleIds: function () { return Object.keys(SCHEDULES); }
         };
       }
 
